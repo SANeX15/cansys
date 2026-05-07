@@ -1,0 +1,17 @@
+# Node Modules (The most important one!)
+node_modules/
+
+# Local Database
+# We ignore this so your local test orders don't get pushed to the live server
+# cansys.db
+
+# Uploaded Files
+# We ignore this so your local test images don't clutter the repository
+public/uploads/
+
+# OS Generated Files (Keeps the repo clean)
+.DS_Store
+Thumbs.db
+
+# Environment Variables (If you add API keys later)
+.env

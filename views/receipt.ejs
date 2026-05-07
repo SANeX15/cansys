@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Confirmed</title>
+    <style>
+        :root {
+            --bg-color: #e8f5e9;
+            --text-color: #2c3e50;
+            --card-bg: #ffffff;
+            --border-color: #ccc;
+            --highlight: #27ae60;
+            --link-color: #2980b9;
+        }
+
+        body.dark-mode {
+            --bg-color: #121212;
+            --text-color: #e0e0e0;
+            --card-bg: #1e1e1e;
+            --border-color: #444;
+            --highlight: #0fb9b1;
+            --link-color: #0fb9b1;
+        }
+
+        body { 
+            font-family: sans-serif; 
+            margin: 0; 
+            padding: 20px; 
+            background-color: var(--bg-color); 
+            color: var(--text-color);
+            text-align: center; 
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .receipt-card { 
+            background: var(--card-bg); 
+            padding: 30px; 
+            border-radius: 8px; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15); 
+            width: 100%; 
+            max-width: 400px; 
+            margin-top: 10px;
+            box-sizing: border-box;
+        }
+        
+        h1 { color: var(--highlight); margin-top: 0; }
+        .total { font-size: 1.5em; font-weight: bold; margin: 20px 0; color: var(--highlight); }
+        
+        /* Styled the back button to look more like a button for easier tapping on mobile */
+        a.back-btn { 
+            color: var(--link-color); 
+            text-decoration: none; 
+            font-weight: bold; 
+            display: inline-block; 
+            margin-top: 10px; 
+            padding: 12px 20px; 
+            border: 2px solid var(--link-color); 
+            border-radius: 6px; 
+            transition: 0.2s;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        a.back-btn:hover { background: var(--link-color); color: var(--card-bg); }
+        
+        .items-box {
+            text-align: left; 
+            background: rgba(127, 140, 141, 0.1); /* Subtle transparent background works in both modes */
+            padding: 15px; 
+            border-radius: 4px; 
+            margin-top: 20px;
+            border: 1px solid var(--border-color);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="receipt-card">
+        <h1>Order Placed! ✅</h1>
+        <p>Thank you, <strong><%= name %></strong>.</p>
+        
+        <p><strong>Order Number:</strong> #<%= orderId %></p>
+        
+        <div class="items-box">
+            <strong>Items Ordered:</strong><br><br>
+            <%- items.replace(/, /g, '<br>') %>
+        </div>
+
+        <div class="total">Total: ₹<%= total %></div>
+
+        <p style="color: #7f8c8d; font-size: 0.9em; line-height: 1.4;">Your food is being prepared. Please pay at the counter.</p>
+        
+        <a href="/" class="back-btn">← Place Another Order</a>
+    </div>
+
+    <script>
+        if (localStorage.getItem('cansysTheme') === 'dark') {
+            document.body.classList.add('dark-mode');
+        }
+    </script>
+</body>
+</html>

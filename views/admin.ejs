@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CANSYS | Admin Dashboard</title>
+    <style>
+        :root {
+            --bg-color: #f4f4f9;
+            --text-color: #2c3e50;
+            --card-bg: #ffffff;
+            --border-color: #ccc;
+            --btn-bg: #2980b9;
+            --danger-bg: #e74c3c;
+            --success-bg: #27ae60;
+        }
+
+        body.dark-mode {
+            --bg-color: #121212;
+            --text-color: #e0e0e0;
+            --card-bg: #1e1e1e;
+            --border-color: #444;
+            --btn-bg: #0fb9b1;
+            --danger-bg: #c0392b;
+            --success-bg: #27ae60;
+        }
+
+        body { font-family: sans-serif; margin: 40px; background-color: var(--bg-color); color: var(--text-color); transition: background-color 0.3s, color 0.3s; }
+        
+        .header-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .header-nav a { color: var(--btn-bg); text-decoration: none; font-weight: bold; }
+        .theme-toggle { background: transparent; border: 2px solid var(--text-color); color: var(--text-color); padding: 5px 15px; border-radius: 20px; cursor: pointer; font-weight: bold; }
+
+        .dashboard { display: grid; grid-template-columns: 1fr 2fr; gap: 30px; }
+        .card { background: var(--card-bg); padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); transition: background-color 0.3s; }
+        
+        input[type="text"], input[type="number"], select { width: 100%; padding: 8px; margin-bottom: 15px; margin-top: 5px; box-sizing: border-box; background-color: var(--bg-color); color: var(--text-color); border: 1px solid var(--border-color); border-radius: 4px;}
+        
+        /* NEW: CSS for the Toggle Switch */
+        .switch { position: relative; display: inline-block; width: 50px; height: 26px; margin-top: 5px; margin-bottom: 15px;}
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: var(--danger-bg); transition: .4s; border-radius: 26px; }
+        .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 4px; bottom: 4px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: var(--success-bg); }
+        input:checked + .slider:before { transform: translateX(24px); }
+
+        button.save-btn { background-color: var(--btn-bg); color: white; padding: 10px 15px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
+        button.danger { background-color: var(--danger-bg); color: white; padding: 5px 10px; border: none; border-radius: 4px; cursor: pointer; }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--border-color); }
+        .item-img { width: 50px; height: 50px; object-fit: cover; border-radius: 4px; background-color: var(--bg-color); }
+    </style>
+</head>
+<body>
+    
+    <div class="header-nav">
+        <a href="/">← Back to Menu</a>
+        <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn">🌙 Dark Mode</button>
+    </div>
+
+    <h1>Admin Dashboard</h1>
+
+    <div class="dashboard">
+        <div class="card">
+            <h2>Add Menu Item</h2>
+            <form action="/admin/add" method="POST" enctype="multipart/form-data">
+                <label>Item Name:</label>
+                <input type="text" name="name" required>
+
+                <label>Price (₹):</label>
+                <input type="number" name="price" step="0.01" required>
+
+                <label>Status (Available):</label><br>
+                <label class="switch">
+                    <input type="checkbox" name="stock_status" checked>
+                    <span class="slider"></span>
+                </label><br>
+
+                <label>Item Image:</label>
+                <input type="file" name="image" accept="image/*" style="border: none; padding-left: 0;">
+
+                <button type="submit" class="save-btn">Save Item</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>Inventory</h2>
+            <table>
+                <tr>
+                    <th>Image</th>
+                    <th>Name</th>
+                    <th>Price</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+                <% menu.forEach(function(item) { %>
+                    <tr>
+                        <td>
+                            <% if(item.image_url) { %>
+                                <img src="<%= item.image_url %>" class="item-img">
+                            <% } else { %>
+                                <span style="font-size: 0.8em; color: #7f8c8d;">No Img</span>
+                            <% } %>
+                        </td>
+                        <td><strong><%= item.name %></strong></td>
+                        <td>₹<%= item.price %></td>
+                        
+                        <td>
+                            <form action="/admin/update-status" method="POST" style="margin:0;">
+                                <input type="hidden" name="id" value="<%= item.id %>">
+                                <select name="stock_status" onchange="this.form.submit()" style="margin: 0; padding: 5px; width: auto; font-weight: bold; color: <%= item.stock_status === 'Available' ? 'var(--success-bg)' : 'var(--danger-bg)' %>">
+                                    <option value="Available" <%= item.stock_status === 'Available' ? 'selected' : '' %>>Available</option>
+                                    <option value="Out of Stock" <%= item.stock_status === 'Out of Stock' ? 'selected' : '' %>>Out of Stock</option>
+                                </select>
+                            </form>
+                        </td>
+
+                        <td>
+                            <form action="/admin/delete" method="POST" style="margin:0;">
+                                <input type="hidden" name="id" value="<%= item.id %>">
+                                <button type="submit" class="danger">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                <% }); %>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        function applyTheme(isDark) {
+            const btn = document.getElementById('themeBtn');
+            if (isDark) {
+                document.body.classList.add('dark-mode');
+                btn.innerText = '☀️ Light Mode';
+            } else {
+                document.body.classList.remove('dark-mode');
+                btn.innerText = '🌙 Dark Mode';
+            }
+        }
+
+        if (localStorage.getItem('cansysTheme') === 'dark') {
+            applyTheme(true);
+        }
+
+        function toggleTheme() {
+            const isCurrentlyDark = document.body.classList.contains('dark-mode');
+            const goingDark = !isCurrentlyDark;
+            applyTheme(goingDark);
+            localStorage.setItem('cansysTheme', goingDark ? 'dark' : 'light');
+        }
+    </script>
+</body>
+</html>
