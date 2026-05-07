@@ -7,7 +7,7 @@ node_modules/
 
 # Uploaded Files
 # We ignore this so your local test images don't clutter the repository
-public/uploads/
+# public/uploads/
 
 # OS Generated Files (Keeps the repo clean)
 .DS_Store
